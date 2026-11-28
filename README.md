@@ -15,6 +15,12 @@ server. Click **Classic Mode** to start a round.
   countdown, and answering (or timing out) locks the buttons, reveals the correct
   answer, and advances to the next question. A round is 10 questions, then a summary
   screen shows the score.
+- **Offline pack.** If Open Trivia DB can't be reached (or hangs for more than 8
+  seconds), the error screen offers **Play the offline pack instead**: 58 built-in
+  questions, no internet needed, no repeats until the pack is used up. Once chosen it
+  stays on for the rest of the night; a "Try online questions" link switches back.
+  The pack lives in `Assets/js/offline-pack.js` — add questions there; `npm test`
+  checks every entry has exactly 3 distinct wrong answers and no duplicates.
 - **Team scoring** works via the "Score" button on the Classic Mode screen: add or
   remove teams at any point, award or adjust points, and see a running scoreboard.
   Scores are saved to the browser's `localStorage`, so a page reload or a closed lid
@@ -34,7 +40,15 @@ This is a static site — any static host works:
   `http://100.82.11.93:8443/b/bardawg-trivia/` (see `docs/homelab-integration.md` in
   [agent-builds](https://github.com/Jalbin11/agent-builds)).
 
+## Tests
+
+`npm test` (Node 18+, no dependencies) validates the offline question pack. The app
+itself still needs no install — `package.json` exists only so CI can run the tests.
+
 ## Attribution
 
 Trivia questions are provided by the [Open Trivia DB](https://opentdb.com/), licensed
 under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Offline-pack questions were written for this repo and are released under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/).

@@ -240,3 +240,26 @@ body, html {
     border-radius: 4px;
     cursor: pointer;
 }
+
+.status-banner .offline-note {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-top: 8px;
+}
+
+.source-row {
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.8;
+    margin: 10px 0 6px;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+}

@@ -8,6 +8,9 @@
     var SECONDS_PER_QUESTION = 15;
     var TOKEN_URL = 'https://opentdb.com/api_token.php?command=request';
     var QUESTIONS_URL = 'https://opentdb.com/api.php?amount=' + QUESTIONS_PER_ROUND + '&type=multiple';
+    // Bar wifi tends to hang rather than fail fast; give up and offer the
+    // offline pack after this long instead of spinning forever.
+    var FETCH_TIMEOUT_MS = 8000;
 
     var RESPONSE_CODE_MESSAGES = {
         1: 'Open Trivia DB ran out of questions for that request. Try again.',
@@ -24,6 +27,10 @@
         index: 0,
         correctCount: 0,
         timerId: null,
+        // 'online' = Open Trivia DB; 'offline' = bundled pack. Once the host
+        // switches to offline it stays offline for the rest of the page session.
+        source: 'online',
+        usedOffline: {},
         secondsLeft: SECONDS_PER_QUESTION,
         answered: false
     };
@@ -54,11 +61,14 @@
         hide(els.summary);
         els.errorMessage.textContent = message;
         show(els.error);
-        els.retryButton.classList.toggle('hidden', options && options.hideRetry === true);
+        els.retryButton.classList.toggle('hidden', !!(options && options.hideRetry === true));
     }
 
     function fetchJson(url) {
-        return fetch(url).then(function (response) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? window.setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS) : null;
+        return fetch(url, controller ? { signal: controller.signal } : undefined).then(function (response) {
+            if (timer) window.clearTimeout(timer);
             if (!response.ok) {
                 if (response.status === 429) {
                     throw new Error('rate-limited');
@@ -66,6 +76,9 @@
                 throw new Error('http-' + response.status);
             }
             return response.json();
+        }, function (err) {
+            if (timer) window.clearTimeout(timer);
+            throw err;
         });
     }
 
@@ -99,6 +112,11 @@
         state.index = 0;
         state.correctCount = 0;
 
+        if (state.source === 'offline') {
+            startOfflineRound();
+            return;
+        }
+
         requestToken()
             .then(function (token) {
                 state.token = token;
@@ -108,10 +126,7 @@
                 if (!questions || questions.length === 0) {
                     throw new Error('response-code');
                 }
-                state.questions = questions;
-                hide(els.loading);
-                show(els.game);
-                renderQuestion();
+                beginRound(questions);
             })
             .catch(function (err) {
                 var message = 'Could not reach Open Trivia DB. Check the network and try again — a flaky bar wifi connection is normal, this is not fatal.';
@@ -122,6 +137,42 @@
                 }
                 showError(message);
             });
+    }
+
+    function beginRound(questions) {
+        state.questions = questions;
+        hide(els.loading);
+        show(els.game);
+        renderQuestion();
+    }
+
+    function startOfflineRound() {
+        var pack = window.BarDawgOfflinePack;
+        if (!pack || !pack.questions.length) {
+            showError('The offline question pack failed to load. Reload the page.', { hideRetry: false });
+            return;
+        }
+        var questions = pack.pickRound(QUESTIONS_PER_ROUND, state.usedOffline);
+        questions.forEach(function (q) { state.usedOffline[q.question] = true; });
+        beginRound(questions);
+    }
+
+    function switchToOffline() {
+        state.source = 'offline';
+        updateSourceLabel();
+        startRound();
+    }
+
+    function switchToOnline() {
+        state.source = 'online';
+        updateSourceLabel();
+        startRound();
+    }
+
+    function updateSourceLabel() {
+        var offline = state.source === 'offline';
+        els.sourceLabel.textContent = offline ? 'Offline pack' : 'Open Trivia DB';
+        els.sourceToggle.textContent = offline ? 'Try online questions' : 'Use offline pack';
     }
 
     function currentQuestion() {
@@ -240,10 +291,19 @@
         els.timerSeconds = document.getElementById('timer-seconds');
         els.answersSection = document.getElementById('answers-section');
         els.nextButton = document.getElementById('next-button');
+        els.offlineButton = document.getElementById('offline-button');
+        els.sourceLabel = document.getElementById('source-label');
+        els.sourceToggle = document.getElementById('source-toggle');
 
         els.retryButton.addEventListener('click', startRound);
         els.playAgainButton.addEventListener('click', startRound);
         els.nextButton.addEventListener('click', nextQuestion);
+        els.offlineButton.addEventListener('click', switchToOffline);
+        els.sourceToggle.addEventListener('click', function () {
+            clearTimer();
+            if (state.source === 'offline') switchToOnline(); else switchToOffline();
+        });
+        updateSourceLabel();
 
         startRound();
     }
