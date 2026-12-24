@@ -1,0 +1,10 @@
+{
+  "name": "bardawg-trivia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Host-side bar trivia app. Static site; package.json exists only to run tests.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED"
+}

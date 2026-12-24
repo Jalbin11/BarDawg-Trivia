@@ -14,9 +14,12 @@
         <div id="error" class="status-banner error hidden">
             <p id="error-message"></p>
             <button id="retry-button">Try again</button>
+            <button id="offline-button">Play the offline pack instead</button>
+            <p class="offline-note">Built-in questions, no internet needed. The rest of the night stays offline until you switch back.</p>
         </div>
 
         <div id="game" class="hidden">
+            <div class="source-row">Questions: <span id="source-label">Open Trivia DB</span> &middot; <button type="button" id="source-toggle" class="link-button">Use offline pack</button></div>
             <div class="progress-label">Question <span id="question-number">1</span> of <span id="question-total">10</span> &middot; Correct so far: <span id="round-score">0</span></div>
 
             <div class="question-section">
@@ -44,7 +47,7 @@
             <button id="play-again-button">Play Another Round</button>
         </div>
 
-        <p class="attribution">Questions provided by <a href="https://opentdb.com/" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0).</p>
+        <p class="attribution">Questions provided by <a href="https://opentdb.com/" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0). Offline pack questions are original to BarDawg Trivia (CC0).</p>
     </div>
 
     <button class="score-button" id="scoreButton">Score</button>
@@ -59,6 +62,7 @@
         <button id="new-game-button" class="new-game-button">New Game (reset scores)</button>
     </div>
 
+    <script src="Assets/js/offline-pack.js"></script>
     <script src="Assets/js/score.js"></script>
     <script src="Assets/js/trivia.js"></script>
 </body>
