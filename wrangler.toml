@@ -1,0 +1,9 @@
+# Static site on Workers Static Assets, served at trivia.albinautomation.com.
+# Deploy: npx wrangler deploy
+name = "bardawg-trivia"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "trivia.albinautomation.com", custom_domain = true }]
+
+[assets]
+directory = "."
+html_handling = "auto-trailing-slash"
