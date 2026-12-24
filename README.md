@@ -3,6 +3,8 @@
 A host-side bar trivia app: open one page on a laptop, run a full trivia night —
 real questions, a visible timer, team scoring — without a spreadsheet or a phone app.
 
+**Live:** https://trivia.albinautomation.com
+
 ## How to run it
 
 Open `index.html` directly in a browser. That's it — no install, no build step, no
@@ -28,8 +30,9 @@ server. Click **Classic Mode** to start a round.
 
 This is a static site — any static host works:
 
-- **Cloudflare Pages**: connect the repo (or drag-and-drop the folder) and deploy;
-  no build command needed.
+- **Cloudflare Workers static assets** (live): `npx wrangler deploy` ships the repo root
+  (minus `.assetsignore`) to `trivia.albinautomation.com`. The older Pages copy at
+  `bardawg-trivia.pages.dev` is a fallback and isn't updated.
 - **Self-hosted** on tc1's Caddy: drop the repo contents at
   `http://100.82.11.93:8443/b/bardawg-trivia/` (see `docs/homelab-integration.md` in
   [agent-builds](https://github.com/Jalbin11/agent-builds)).
